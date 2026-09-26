@@ -25,7 +25,19 @@ export default function Login() {
       await login({ email, password, tenant_slug: tenantSlug });
     } catch (err) {
       if (err instanceof AxiosError) {
-        setError(err.response?.data?.detail || 'Login failed. Please try again.');
+        const detail = err.response?.data?.detail;
+        if (typeof detail === 'string') {
+          setError(detail);
+        } else if (Array.isArray(detail)) {
+          setError(
+            detail
+              .map((d: { msg?: string; message?: string }) => d.msg || d.message)
+              .filter(Boolean)
+              .join(', ') || 'Login failed.'
+          );
+        } else {
+          setError('Login failed. Please check your credentials and try again.');
+        }
       } else {
         setError('An unexpected error occurred.');
       }

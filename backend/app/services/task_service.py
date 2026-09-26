@@ -128,6 +128,7 @@ async def create_task(
     )
     db.add(task)
     await db.flush()
+    await db.refresh(task)
     return task
 
 
@@ -160,6 +161,8 @@ async def update_task(
     task.due_date = data.due_date
     task.user_id = assigned_user_id
 
+    await db.flush()
+    await db.refresh(task)
     return task
 
 
@@ -194,6 +197,8 @@ async def patch_task(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Assigned user not found")
         task.user_id = data.assigned_to
 
+    await db.flush()
+    await db.refresh(task)
     return task
 
 

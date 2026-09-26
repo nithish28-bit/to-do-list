@@ -31,7 +31,19 @@ export default function Register() {
       });
     } catch (err) {
       if (err instanceof AxiosError) {
-        setError(err.response?.data?.detail || 'Registration failed.');
+        const detail = err.response?.data?.detail;
+        if (typeof detail === 'string') {
+          setError(detail);
+        } else if (Array.isArray(detail)) {
+          setError(
+            detail
+              .map((d: { msg?: string; message?: string }) => d.msg || d.message)
+              .filter(Boolean)
+              .join(', ') || 'Registration failed.'
+          );
+        } else {
+          setError('Registration failed. Please check your details and try again.');
+        }
       } else {
         setError('An unexpected error occurred.');
       }

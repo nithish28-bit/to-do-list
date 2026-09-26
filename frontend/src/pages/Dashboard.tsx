@@ -1,23 +1,43 @@
 /**
- * Dashboard page with stats cards and overview.
+ * Dashboard page with stats cards, overview, and quick task creation.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import client from '../api/client';
 import type { DashboardStats } from '../types';
 import { useAuth } from '../auth/AuthContext';
+import TaskModal from '../components/TaskModal';
+import { useToast } from '../hooks/useToast';
+import ToastContainer from '../components/ToastContainer';
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const { toasts, addToast, removeToast } = useToast();
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const res = await client.get<DashboardStats>('/tasks/stats');
+      setStats(res.data);
+    } catch {
+      // Ignore initial load errors
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    client.get<DashboardStats>('/tasks/stats')
-      .then((res) => setStats(res.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+    fetchStats();
+
+    // Listen for global task updates (e.g. from top bar)
+    const handleUpdate = () => {
+      fetchStats();
+    };
+    window.addEventListener('task-updated', handleUpdate);
+    return () => window.removeEventListener('task-updated', handleUpdate);
+  }, [fetchStats]);
 
   const statCards = stats ? [
     {
@@ -64,14 +84,27 @@ export default function Dashboard() {
 
   return (
     <div className="animate-fade-in">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">
-          Welcome back, {user?.name} 👋
-        </h1>
-        <p className="text-[var(--color-text-muted)] mt-1">
-          Here's what's happening in your workspace
-        </p>
+      <ToastContainer toasts={toasts} removeToast={removeToast} />
+
+      {/* Header with Title on Left, Create Task on Right */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-text)]">
+            Welcome back, {user?.name} 👋
+          </h1>
+          <p className="text-[var(--color-text-muted)] mt-1">
+            Here's what's happening in your workspace
+          </p>
+        </div>
+        <button
+          onClick={() => setCreateModalOpen(true)}
+          className="btn btn-primary self-start sm:self-auto flex items-center gap-2 shadow-lg hover:shadow-xl transition-all"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Create Task</span>
+        </button>
       </div>
 
       {/* Stats Grid */}
@@ -154,12 +187,28 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[var(--color-text-dim)] text-center py-8">
-              No tasks yet. Create your first task to see progress!
-            </p>
+            <div className="text-center py-8">
+              <p className="text-sm text-[var(--color-text-dim)] mb-4">
+                No tasks yet. Create your first task to see progress!
+              </p>
+              <button
+                onClick={() => setCreateModalOpen(true)}
+                className="btn btn-secondary text-sm"
+              >
+                + Create Task
+              </button>
+            </div>
           )}
         </div>
       </div>
+
+      {/* Create Task Modal */}
+      <TaskModal
+        isOpen={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        onSuccess={fetchStats}
+        onToast={addToast}
+      />
     </div>
   );
 }
