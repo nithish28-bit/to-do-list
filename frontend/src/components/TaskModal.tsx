@@ -3,6 +3,7 @@
  */
 
 import { useState, useEffect, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import client from '../api/client';
 import type { Task, TaskStatus, TaskPriority, User, TaskCreateRequest, TaskPatchRequest } from '../types';
 import { useAuth } from '../auth/AuthContext';
@@ -138,7 +139,7 @@ export default function TaskModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
       className="modal-overlay"
       onClick={onClose}
@@ -146,7 +147,7 @@ export default function TaskModal({
       aria-modal="true"
     >
       <div
-        className="modal max-w-lg w-full p-0 overflow-hidden flex flex-col max-h-[90vh]"
+        className="modal max-w-lg w-full p-0 overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -280,6 +281,7 @@ export default function TaskModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

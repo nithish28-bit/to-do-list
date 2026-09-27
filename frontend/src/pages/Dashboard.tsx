@@ -86,25 +86,14 @@ export default function Dashboard() {
     <div className="animate-fade-in">
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
-      {/* Header with Title on Left, Create Task on Right */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-text)]">
-            Welcome back, {user?.name} 👋
-          </h1>
-          <p className="text-[var(--color-text-muted)] mt-1">
-            Here's what's happening in your workspace
-          </p>
-        </div>
-        <button
-          onClick={() => setCreateModalOpen(true)}
-          className="btn btn-primary self-start sm:self-auto flex items-center gap-2 shadow-lg hover:shadow-xl transition-all"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Create Task</span>
-        </button>
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-text)]">
+          Welcome back, {user?.name} 👋
+        </h1>
+        <p className="text-[var(--color-text-muted)] mt-1">
+          Here's what's happening in your workspace
+        </p>
       </div>
 
       {/* Stats Grid */}
