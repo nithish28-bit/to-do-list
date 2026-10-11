@@ -1,0 +1,29 @@
+{
+  "name": "to-do-list",
+  "version": "1.0.0",
+  "description": "A production-ready multi-tenant task management platform built with FastAPI, React, and Supabase PostgreSQL.",
+  "main": "playwright.config.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:ui": "npx playwright test --ui"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nithish28-bit/to-do-list.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/nithish28-bit/to-do-list/issues"
+  },
+  "homepage": "https://github.com/nithish28-bit/to-do-list#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}
